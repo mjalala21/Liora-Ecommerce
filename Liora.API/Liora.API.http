@@ -1,0 +1,6 @@
+@Liora.API_HostAddress = http://localhost:5204
+
+GET {{Liora.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

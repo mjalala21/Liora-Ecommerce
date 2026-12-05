@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="Liora.API/Liora.API.csproj" Id="aac8a82a-e6aa-40ea-91f9-d10a8e97be4e" />
+  <Project Path="Liora.Application/Liora.Application.csproj" Id="86e25c94-71e7-4117-9329-6e7b6f166222" />
+  <Project Path="Liora.Domain/Liora.Domain.csproj" Id="cbabf135-89b0-41fa-a68e-87acf55d4802" />
+  <Project Path="Liora.Infrastructure/Liora.Infrastructure.csproj" Id="4dc3889e-6ef9-4eba-96d2-3b9884eaa40b" />
+</Solution>

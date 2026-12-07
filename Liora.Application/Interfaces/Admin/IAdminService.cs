@@ -6,6 +6,6 @@ namespace Liora.Application.Interfaces.Admin
     {
         Task CreateAdminAsync(CreateAdminDto dto);
         Task<List<AdminResponseDto>> GetAllAdminsAsync();
-        Task UpdateAdminStatusAsync(int adminId, string status, int currentAdminId);
+        Task UpdateAdminStatusAsync(int adminId, UpdateAdminStatusDto dto, int currentAdminId);
     }
 }           

@@ -98,8 +98,17 @@ namespace Liora.Application.Services.Auth
             {
                 throw new UnauthorizedAccessException("Invalid email or password.");
             }
-            if (user.Status != UserStatus.Active)
-                throw new UnauthorizedAccessException("Your account is blocked.");
+            if (user.Status == UserStatus.Blocked)
+            {
+                throw new UnauthorizedAccessException(
+                    "Your account is blocked.");
+            }
+
+            if (user.Status == UserStatus.Deleted)
+            {
+                throw new UnauthorizedAccessException(
+                    "Your account has been deleted.");
+            }
 
             var token = _tokenService.GenerateToken(user);
             return new AuthResponseDto

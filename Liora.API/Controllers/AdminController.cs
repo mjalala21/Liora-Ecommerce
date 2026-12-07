@@ -46,7 +46,7 @@ namespace Liora.API.Controllers
 
             await _adminService.UpdateAdminStatusAsync(
                 id,
-                dto.Status,
+                dto,
                 currentAdminId);
 
             return Ok(new

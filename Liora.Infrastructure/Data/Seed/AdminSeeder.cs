@@ -1,5 +1,6 @@
 ﻿using Liora.Application.Interfaces.Auth;
 using Liora.Domain.Entities;
+using Liora.Domain.Enums;
 using Liora.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -50,7 +51,7 @@ namespace Liora.Infrastructure.Data.Seed
                 Email = email.Trim().ToLowerInvariant(),
                 PasswordHash = _passwordHasher.HashPassword(password),
                 Role = "Admin",
-                Status = Liora.Domain.Enums.UserStatus.Active,
+                Status = UserStatus.Active,
                 CreatedAt = DateTime.UtcNow
             };
 

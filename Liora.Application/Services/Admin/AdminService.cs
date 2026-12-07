@@ -84,23 +84,29 @@ namespace Liora.Application.Services.Admin
         }
         public async Task UpdateAdminStatusAsync(
     int adminId,
-    string status,
+    UpdateAdminStatusDto dto,
     int currentAdminId)
         {
             // Validate the request status
-            var validationResult = await _updateStatusValidator.ValidateAsync(
-                new UpdateAdminStatusDto { Status = status });
+            var validationResult = await _updateStatusValidator.ValidateAsync(dto);
 
             if (!validationResult.IsValid)
                 throw new ValidationException(validationResult.Errors);
 
-            // Prevent an Admin from blocking their own account
-            if (adminId == currentAdminId &&
-                status.Equals("Blocked", StringComparison.OrdinalIgnoreCase))
+            if (adminId == currentAdminId)
             {
                 throw new InvalidOperationException(
-                    "You cannot block your own account.");
+                    "You cannot change your own account status.");
             }
+
+            // Prevent an Admin from blocking their own account
+     //       if (adminId == currentAdminId &&
+     //(dto.Status.Equals("Blocked", StringComparison.OrdinalIgnoreCase) ||
+     // dto.Status.Equals("Deleted", StringComparison.OrdinalIgnoreCase)))
+     //       {
+     //           throw new InvalidOperationException(
+     //               "You cannot block or delete your own account.");
+     //       }
 
             // Find the Admin
             var admin = await _userRepository.GetUserByIdAsync(adminId);
@@ -109,7 +115,7 @@ namespace Liora.Application.Services.Admin
                 throw new KeyNotFoundException("Admin not found.");
 
             // Update status
-            admin.Status = Enum.Parse<UserStatus>(status, true);
+            admin.Status = Enum.Parse<UserStatus>(dto.Status, true);
 
             await _userRepository.UpdateUserAsync(admin);
         }

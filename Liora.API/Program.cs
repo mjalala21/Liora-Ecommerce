@@ -6,6 +6,7 @@ using Liora.Application.Interfaces.Address;
 using Liora.Application.Interfaces.Admin;
 using Liora.Application.Interfaces.Auth;
 using Liora.Application.Interfaces.Cart;
+using Liora.Application.Interfaces.Dashboard;
 using Liora.Application.Interfaces.Orders;
 using Liora.Application.Interfaces.Payment;
 using Liora.Application.Interfaces.Products;
@@ -27,6 +28,7 @@ using Liora.Infrastructure.Data.Seed;
 using Liora.Infrastructure.Payment;
 using Liora.Infrastructure.Repositories.Address;
 using Liora.Infrastructure.Repositories.Cart;
+using Liora.Infrastructure.Repositories.Dashboard;
 using Liora.Infrastructure.Repositories.Orders;
 using Liora.Infrastructure.Repositories.Payment;
 using Liora.Infrastructure.Repositories.Products;
@@ -34,6 +36,7 @@ using Liora.Infrastructure.Repositories.Profile;
 using Liora.Infrastructure.Repositories.Users;
 using Liora.Infrastructure.Repositories.Wishlist;
 using Liora.Infrastructure.Services.Auth;
+using Liora.Infrastructure.Services.Dashboard;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -107,6 +110,9 @@ builder.Services.AddScoped<IOrderService, OrderService>();
 builder.Services.AddScoped<IPaymentRepository, PaymentRepository>();
 builder.Services.AddScoped<IRazorpayService, RazorpayService>();
 builder.Services.AddScoped<IPaymentService, PaymentService>();
+// Dashboard
+builder.Services.AddScoped<IDashboardRepository, DashboardRepository>();
+builder.Services.AddScoped<IDashboardService, DashboardService>(); 
 
 
 builder.Services.AddScoped<ITransactionManager, TransactionManager>();

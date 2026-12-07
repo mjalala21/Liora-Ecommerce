@@ -7,6 +7,7 @@ namespace Liora.Domain.Enums
     public enum UserStatus
     {
         Active,
-        Blocked
+        Blocked,
+        Deleted
     }
 }

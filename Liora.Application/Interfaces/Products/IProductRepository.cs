@@ -19,5 +19,9 @@ namespace Liora.Application.Interfaces.Products
         Task<List<Product>> SortProductsAsync(string sortBy);
         Task<PagedResult<Product>> GetPagedProductsAsync(int pageNumber, int pageSize);
         Task<List<Product>> GetFeaturedProductsAsync();
+        Task<List<Product>> GetAllProductsForAdminAsync(
+    string? searchTerm,
+    bool? active);
+        Task<Product?> GetActiveProductByIdAsync(int id);
     }
 }

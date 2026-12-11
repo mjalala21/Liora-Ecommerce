@@ -13,9 +13,9 @@ namespace Liora.Infrastructure.Configurations
             builder.HasKey(p => p.Id);
 
             builder.HasOne(p => p.Order)
-                .WithMany()
-                .HasForeignKey(p => p.OrderId)
-                .OnDelete(DeleteBehavior.Restrict);
+         .WithMany(o => o.Payments)
+         .HasForeignKey(p => p.OrderId)
+         .OnDelete(DeleteBehavior.Restrict);
 
             builder.Property(p => p.Amount)
                 .HasPrecision(18, 2)

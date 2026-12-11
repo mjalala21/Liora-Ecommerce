@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Liora.Domain.Enums
+﻿namespace Liora.Domain.Enums
 {
     public enum OrderStatus
     {
@@ -11,6 +7,7 @@ namespace Liora.Domain.Enums
         Processing = 3,
         Shipped = 4,
         Delivered = 5,
-        Cancelled = 6
+        Cancelled = 6,
+        CancellationPending = 7
     }
 }

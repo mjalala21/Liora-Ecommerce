@@ -25,5 +25,6 @@ namespace Liora.Domain.Entities
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
         public DateTime? PaidAt { get; set; }
+        public Refund? Refund { get; set; }
     }
 }

@@ -19,6 +19,7 @@ using Liora.Application.Services.Auth;
 using Liora.Application.Services.Cart;
 using Liora.Application.Services.Orders;
 using Liora.Application.Services.Payment;
+using Liora.Application.Services.Products;
 using Liora.Application.Services.Profile;
 using Liora.Application.Services.Wishlist;
 using Liora.Application.Validators.Auth;
@@ -92,6 +93,7 @@ builder.Services.AddScoped<IPasswordHasher, PasswordHasher>();
 builder.Services.AddScoped<AdminSeeder>();
 builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<IProductRepository, ProductRepository>();
+builder.Services.AddScoped<IProductService, ProductService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 //admin service

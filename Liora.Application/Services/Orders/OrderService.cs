@@ -1,10 +1,12 @@
-﻿using Liora.Application.DTOs.Orders;
+﻿using Liora.Application.DTOs.Common;
+using Liora.Application.DTOs.Orders;
 using Liora.Application.Interfaces.Address;
 using Liora.Application.Interfaces.Cart;
 using Liora.Application.Interfaces.Orders;
 using Liora.Application.Interfaces.Orders;
 using Liora.Domain.Entities;
 using Liora.Domain.Enums;
+using FluentValidation;
 
 namespace Liora.Application.Services.Orders
 {
@@ -207,6 +209,210 @@ namespace Liora.Application.Services.Orders
                         LineTotal = item.LineTotal
                     }).ToList()
             };
+        }
+
+        // MAP ENTITY TO ADMIN DTO
+        private static AdminOrderResponseDto MapToAdminDto(Order order)
+        {
+            return new AdminOrderResponseDto
+            {
+                Id = order.Id,
+
+                // Customer information
+                UserId = order.UserId,
+                CustomerName = order.User.FullName,
+                CustomerEmail = order.User.Email,
+
+                // Order information
+                TotalAmount = order.TotalAmount,
+                Status = order.Status,
+                OrderDate = order.OrderDate,
+
+                // Delivery address
+                FullName = order.FullName,
+                PhoneNumber = order.PhoneNumber,
+                AddressLine = order.AddressLine,
+                City = order.City,
+                State = order.State,
+                PostalCode = order.PostalCode,
+                Country = order.Country,
+
+                // Order items
+                Items = order.OrderItems.Select(item =>
+                    new OrderItemResponseDto
+                    {
+                        ProductId = item.ProductId,
+                        ProductName = item.ProductName,
+                        ProductImage = item.ProductImage,
+                        Quantity = item.Quantity,
+                        UnitPrice = item.UnitPrice,
+                        LineTotal = item.LineTotal
+                    }).ToList(),
+
+                // Payment information
+                Payments = order.Payments.Select(payment =>
+                    new AdminPaymentResponseDto
+                    {
+                        Id = payment.Id,
+                        Amount = payment.Amount,
+                        Status = payment.Status,
+                        PaymentMethod = payment.PaymentMethod,
+                        RazorpayOrderId = payment.RazorpayOrderId,
+                        RazorpayPaymentId = payment.RazorpayPaymentId,
+                        CreatedAt = payment.CreatedAt,
+                        PaidAt = payment.PaidAt
+                    }).ToList()
+            };
+        }
+        // GET ALL ORDERS FOR ADMIN
+        public async Task<List<AdminOrderResponseDto>> GetAllOrdersForAdminAsync()
+        {
+            var orders = await _orderRepository.GetAllOrdersForAdminAsync();
+
+            return orders.Select(MapToAdminDto).ToList();
+        }
+
+        // GET INDIVIDUAL ORDER FOR ADMIN
+        public async Task<AdminOrderResponseDto?> GetOrderByIdForAdminAsync(
+            int orderId)
+        {
+            var order = await _orderRepository
+                .GetOrderByIdForAdminAsync(orderId);
+
+            if (order == null)
+            {
+                return null;
+            }
+
+            return MapToAdminDto(order);
+        }
+
+       
+        // SEARCH, FILTER AND PAGINATE ORDERS FOR ADMIN
+        public async Task<PagedResult<AdminOrderResponseDto>>
+            SearchAndFilterOrdersForAdminAsync(AdminOrderFilterDto filter)
+        {
+            var result = await _orderRepository
+                .SearchAndFilterOrdersForAdminAsync(filter);
+
+            return new PagedResult<AdminOrderResponseDto>
+            {
+                Items = result.Items
+                    .Select(MapToAdminDto)
+                    .ToList(),
+
+                PageNumber = result.PageNumber,
+                PageSize = result.PageSize,
+                TotalCount = result.TotalCount
+            };
+        }
+        // UPDATE ORDER STATUS - ADMIN
+        public async Task UpdateOrderStatusForAdminAsync(
+            int orderId,
+            UpdateOrderStatusDto dto)
+        {
+            // Check whether the supplied status is valid
+            if (!Enum.IsDefined(typeof(OrderStatus), dto.Status))
+            {
+                throw new ValidationException("Invalid order status.");
+            }
+
+            // Get the order
+            var order = await _orderRepository
+                .GetOrderByIdForAdminAsync(orderId);
+
+            if (order == null)
+            {
+                throw new KeyNotFoundException("Order not found.");
+            }
+
+            // Don't update if the status is already the requested status
+            if (order.Status == dto.Status)
+            {
+                return;
+            }
+
+            // Validate the order status transition
+            bool isValidTransition = order.Status switch
+            {
+                OrderStatus.Confirmed =>
+                    dto.Status == OrderStatus.Processing,
+
+                OrderStatus.Processing =>
+                    dto.Status == OrderStatus.Shipped,
+
+                OrderStatus.Shipped =>
+                    dto.Status == OrderStatus.Delivered,
+
+                _ => false
+            };
+
+            if (!isValidTransition)
+            {
+                throw new InvalidOperationException(
+                    $"Order cannot be changed from {order.Status} to {dto.Status}.");
+            }
+
+            // Update order status
+            order.Status = dto.Status;
+
+            await _orderRepository.UpdateOrderAsync(order);
+        }
+
+        // CANCEL ORDER - ADMIN
+        public async Task CancelOrderForAdminAsync(int orderId)
+        {
+            // Get order with products and payment records
+            var order = await _orderRepository
+                .GetOrderByIdForAdminAsync(orderId);
+
+            if (order == null)
+            {
+                throw new KeyNotFoundException("Order not found.");
+            }
+
+            // Prevent repeated cancellation
+            if (order.Status == OrderStatus.Cancelled)
+            {
+                throw new InvalidOperationException(
+                    "This order is already cancelled.");
+            }
+
+            // Check whether payment was successful
+            if (order.Payments.Any(p =>
+                p.Status == PaymentStatus.Successful))
+            {
+                throw new InvalidOperationException(
+                    "This order has a successful payment. Complete the refund process before cancelling.");
+            }
+
+            // Only Pending orders can be cancelled through this operation
+            if (order.Status != OrderStatus.Pending)
+            {
+                throw new InvalidOperationException(
+                    "Only pending orders can be cancelled through this operation.");
+            }
+
+            // Restore product stock
+            foreach (var item in order.OrderItems)
+            {
+                item.Product.Stock += item.Quantity;
+            }
+
+            // Cancel pending payment attempts
+            foreach (var payment in order.Payments)
+            {
+                if (payment.Status == PaymentStatus.Pending)
+                {
+                    payment.Status = PaymentStatus.Cancelled;
+                }
+            }
+
+            // Update order status
+            order.Status = OrderStatus.Cancelled;
+
+            // Save all changes
+            await _orderRepository.UpdateOrderAsync(order);
         }
     }
 }

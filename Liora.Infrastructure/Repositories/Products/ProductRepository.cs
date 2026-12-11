@@ -130,5 +130,38 @@ namespace Liora.Infrastructure.Repositories.Products
                 .Where(p => p.Active && p.Featured)
                 .ToListAsync();
         }
+
+        public async Task<List<Product>> GetAllProductsForAdminAsync(
+       string? searchTerm,
+       bool? active)
+        {
+            var query = _context.Products.AsQueryable();
+
+            // Search products by name, category or material
+            if (!string.IsNullOrWhiteSpace(searchTerm))
+            {
+                searchTerm = searchTerm.Trim();
+
+                query = query.Where(p =>
+                    p.Name.Contains(searchTerm) ||
+                    p.Category.Contains(searchTerm) ||
+                    p.Material.Contains(searchTerm));
+            }
+
+            // Filter by active or inactive status
+            if (active.HasValue)
+            {
+                query = query.Where(p => p.Active == active.Value);
+            }
+
+            return await query
+                .OrderBy(p => p.Id)
+                .ToListAsync();
+        }
+        public async Task<Product?> GetActiveProductByIdAsync(int id)
+        {
+            return await _context.Products
+                .FirstOrDefaultAsync(p => p.Id == id && p.Active);
+        }
     }
 }

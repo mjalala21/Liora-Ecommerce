@@ -1,4 +1,6 @@
-﻿using OrderEntity = Liora.Domain.Entities.Order;
+﻿using Liora.Application.DTOs.Common;
+using Liora.Application.DTOs.Orders;
+using OrderEntity = Liora.Domain.Entities.Order;
 
 namespace Liora.Application.Interfaces.Orders
 {
@@ -10,5 +12,13 @@ namespace Liora.Application.Interfaces.Orders
 
         Task<OrderEntity?> GetOrderByIdAsync(int orderId, int userId);
         Task UpdateOrderAsync(OrderEntity order);
+
+
+        // Admin operations
+        Task<List<OrderEntity>> GetAllOrdersForAdminAsync();
+
+        Task<OrderEntity?> GetOrderByIdForAdminAsync(int orderId);
+        Task<PagedResult<OrderEntity>> SearchAndFilterOrdersForAdminAsync(
+          AdminOrderFilterDto filter);
     }
 }
